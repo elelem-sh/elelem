@@ -142,6 +142,34 @@ RSpec.describe Elelem::Registry do
     end
   end
 
+  describe "the stream hook" do
+    let(:registry) { described_class.new(plugins: Elelem::Plugins.new(load_paths: [])) }
+
+    it "leaves a stream as it is by default" do
+      io = StringIO.new
+
+      expect(registry.wrap(io)).to be(io)
+    end
+
+    it "wraps a stream with a registered wrapper" do
+      registry.configure { |c| c.stream { |io| "wrapped #{io}" } }
+
+      expect(registry.wrap(:io)).to eq("wrapped io")
+    end
+
+    it "is what core's terminal writes to" do
+      io = StringIO.new
+      registry.configure do |c|
+        c.provider(:test) { double("provider") }
+        c.stream { io }
+      end
+
+      registry.build_session("test", input: Elelem::NullInput.new).output.say("hi")
+
+      expect(io.string).to eq("hi\n")
+    end
+  end
+
   it "builds input from a registered factory, given the session's commands" do
     seen = nil
     registry = described_class.new(plugins: Elelem::Plugins.new(load_paths: []))
