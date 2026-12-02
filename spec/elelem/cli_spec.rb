@@ -28,6 +28,29 @@ RSpec.describe Elelem::CLI do
     end
   end
 
+  describe "a switch a plugin adds" do
+    let(:registry) { Elelem::Registry.new(plugins: Elelem::Plugins.new(load_paths: [])) }
+
+    it "runs in place of the default, given its value, the remaining arguments and the session options" do
+      seen = nil
+      registry.option("--echo WORD", "Say a word") { |*args, **options| seen = [args, options] }
+
+      described_class.new(%w[-p demo --echo hi there], registry:).run
+
+      expect(seen).to eq([["hi", ["there"]], { provider: "demo", provider_options: {}, system_prompt: nil }])
+    end
+
+    it "is listed in help" do
+      registry.option("--echo WORD", "Say a word") { nil }
+
+      expect do
+        described_class.new(%w[--help], registry:)
+      rescue SystemExit
+        nil
+      end.to output(/--echo WORD\s+Say a word/).to_stdout
+    end
+  end
+
   it "uses the default provider unless told otherwise" do
     expect do
       described_class.new(%w[--help])

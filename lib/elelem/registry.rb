@@ -6,6 +6,7 @@ module Elelem
       @plugins = plugins
       @providers = {}
       @setups = {}
+      @switches = {}
       @factories = { input: Input.method(:new), output: -> { Terminal.new(stream: wrap($stdout)) } }
     end
 
@@ -20,6 +21,8 @@ module Elelem
     def output(&factory) = @factories[:output] = factory
     def stream(&wrapper) = @factories[:stream] = wrapper
     def wrap(io) = @plugins.load!.then { @factories.fetch(:stream, :itself.to_proc).call(io) }
+    def option(*switch, &run) = @switches[switch] = run
+    def switches = @plugins.load!.then { @switches }
 
     def build_provider(name, **)
       @plugins.load!

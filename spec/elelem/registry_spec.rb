@@ -142,6 +142,16 @@ RSpec.describe Elelem::Registry do
     end
   end
 
+  describe "#option" do
+    it "records a command-line switch and what it runs" do
+      run = proc {}
+      registry = described_class.new(plugins: Elelem::Plugins.new(load_paths: []))
+      registry.option("--flag", "A flag", &run)
+
+      expect(registry.switches).to eq(["--flag", "A flag"] => run)
+    end
+  end
+
   describe "the stream hook" do
     let(:registry) { described_class.new(plugins: Elelem::Plugins.new(load_paths: [])) }
 
