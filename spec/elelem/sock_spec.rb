@@ -94,6 +94,29 @@ RSpec.describe Elelem::Sock, if: !Gem.win_platform? do
     expect(reply).to include("ok")
   end
 
+  it "finishes the turn of a client that hung up, then admits the next one" do
+    hung_up = Queue.new
+    provider = FakeProvider.new
+    provider.define_singleton_method(:fetch) { |*args, &block| hung_up.pop && super(*args, &block) }
+    session = serve(provider)
+    UNIXSocket.open(@path) { |client| client.gets("> ") && client.puts("hello") }
+    hung_up << true
+    roles = -> { session.conversation.to_a.map { |message| message[:role] } }
+    sleep 0.01 while (greeting = UNIXSocket.open(@path) { |client| [client.gets, roles.call] }).first == "busy\n"
+
+    expect(greeting).to match([/\Aelelem v/, include("assistant")])
+  end
+
+  it "redraws the screen for a client that sends a blank line" do
+    screen = Struct.new(:lines, :shown) do
+      def print(text) = shown << text
+      def gets = lines.shift
+      def redraw = shown << "redraw"
+    end.new(["\n"], [])
+
+    expect([Elelem::SockInput.new(stream: screen).ask("> "), screen.shown]).to eq(["", ["> ", "redraw"]])
+  end
+
   it "is interactive, so a tool asks the client before it acts" do
     answers = []
     asking_first(answers)

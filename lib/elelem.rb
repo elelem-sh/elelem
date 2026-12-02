@@ -43,8 +43,8 @@ module Elelem
   def self.ask(prompt, output: NullOutput.new, **) = build(input: NullInput.new, output:, **).turn(prompt)
 
   def self.serve(path, **)
-    sock = Sock.new(path)
-    repl = repl(build(input: SockInput.new(stream: sock), output: Output.new(stream: sock), **), **)
+    stream = Config.wrap(sock = Sock.new(path))
+    repl = repl(build(input: SockInput.new(stream:), output: Output.new(stream:), **), **)
     sock.each_client { repl.run }
   end
 

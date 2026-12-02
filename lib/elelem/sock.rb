@@ -13,8 +13,9 @@ module Elelem
       @clients = Queue.new
     end
 
-    def print(text) = @client.print(text)
-    def gets = @client.gets
+    def gets = connected { @client.gets }
+    def print(text) = connected { @client.print(text) }
+    def redraw; end
 
     def each_client(&)
       Thread.new { loop { admit(@server.accept) } }
@@ -34,7 +35,7 @@ module Elelem
     end
 
     def admit(client)
-      return @clients << (@client = client) unless busy?
+      return @clients << client unless busy?
 
       client.puts "busy"
       client.close
@@ -42,21 +43,26 @@ module Elelem
       nil
     end
 
-    def busy? = @client && !@client.closed?
+    def busy? = !(@client.nil? || @client.closed?) || !@clients.empty?
 
     def serve(client)
+      @client = client
       yield
-    rescue Errno::EPIPE, Errno::ECONNRESET
-      nil
     ensure
       client.close
+    end
+
+    def connected
+      yield unless @client.closed?
+    rescue SystemCallError, IOError
+      @client.close
     end
   end
 
   class SockInput < Input
     def ask(prompt)
       @stream.print(prompt)
-      @stream.gets&.strip
+      @stream.gets&.strip.tap { |line| @stream.redraw if line == "" }
     end
 
     def interactive? = true
