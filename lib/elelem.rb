@@ -18,7 +18,6 @@ require_relative "elelem/null_output"
 require_relative "elelem/terminal"
 require_relative "elelem/input"
 require_relative "elelem/null_input"
-require_relative "elelem/sock"
 require_relative "elelem/builtins"
 require_relative "elelem/system_prompt"
 require_relative "elelem/conversation"
@@ -41,12 +40,6 @@ module Elelem
   def self.build(provider: "default", **) = Config.build_session(provider, **)
   def self.start(**) = repl(build(**), **).run
   def self.ask(prompt, output: NullOutput.new, **) = build(input: NullInput.new, output:, **).turn(prompt)
-
-  def self.serve(path, **)
-    stream = Config.wrap(sock = Sock.new(path))
-    repl = repl(build(input: SockInput.new(stream:), output: Output.new(stream:), **), **)
-    sock.each_client { repl.run }
-  end
 
   def self.repl(session, provider: "default", provider_options: {}, **)
     Repl.new(session, provider:, model: provider_options[:model])

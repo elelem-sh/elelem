@@ -17,7 +17,7 @@ module Elelem
 
     def run
       Signal.trap("INT") { exit 1 }
-      @sock ? sock : infer
+      infer
     rescue StandardError, ScriptError => e
       Elelem.logger.warn("cli: #{e.message}\n#{e.backtrace.join("\n")}")
       abort "elelem: #{e.message}"
@@ -29,7 +29,6 @@ module Elelem
       parser.on("-p", "--provider NAME", "Provider to use (default: #{@provider})") { |p| @provider = p }
       parser.on("--model NAME", "Model to use, passed to the provider") { |m| @provider_options[:model] = m }
       parser.on("--system-prompt TEXT", "Role text prepended to the system prompt") { |s| @system_prompt = s }
-      parser.on("--sock PATH", "Serve the session on a unix socket; with a prompt, ask the one there") { |s| @sock = s }
       parser.on("-h", "--help", "Show this help") { puts(parser) || exit }
     end
 
@@ -38,14 +37,6 @@ module Elelem
     def options = { provider: @provider, provider_options: @provider_options, system_prompt: @system_prompt }
 
     def chat = Elelem.start(**options)
-
-    def sock = @args.empty? ? Elelem.serve(@sock, **options) : tell(UNIXSocket.new(@sock))
-
-    def tell(socket)
-      socket.puts @args.join(" ")
-      socket.close_write
-      IO.copy_stream(socket, $stdout)
-    end
 
     def ask
       prompt = prompt_for_ask
