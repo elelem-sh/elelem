@@ -18,7 +18,7 @@ module Elelem
 
     def run
       Signal.trap("INT") { exit 1 }
-      @command ? @command.call : infer
+      @action ? perform : infer
     rescue StandardError, ScriptError => e
       Elelem.logger.warn("cli: #{e.message}\n#{e.backtrace.join("\n")}")
       abort "elelem: #{e.message}"
@@ -30,11 +30,11 @@ module Elelem
       parser.on("-p", "--provider NAME", "Provider to use (default: #{@provider})") { |p| @provider = p }
       parser.on("--model NAME", "Model to use, passed to the provider") { |m| @provider_options[:model] = m }
       parser.on("--system-prompt TEXT", "Role text prepended to the system prompt") { |s| @system_prompt = s }
-      @registry.switches.each { |switch, run| parser.on(*switch) { |value| command(run, value) } }
+      @registry.switches.each { |switch, action| parser.on(*switch) { |value| @action = [action, value] } }
       parser.on("-h", "--help", "Show this help") { puts(parser) || exit }
     end
 
-    def command(run, value) = @command = -> { run.call(value, @args, **options) }
+    def perform = @action.then { |action, value| action.call(value, @args, **options) }
 
     def infer = @args.empty? && $stdin.tty? ? chat : ask
 
