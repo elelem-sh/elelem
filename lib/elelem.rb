@@ -35,7 +35,6 @@ require_relative "elelem/config"
 module Elelem
   OLD_LOGS_KEPT = 3
   LOG_SIZE_LIMIT = 1024 * 1024
-  private_constant :OLD_LOGS_KEPT, :LOG_SIZE_LIMIT
 
   def self.build(provider: "default", **) = Config.build_session(provider, **)
   def self.start(**) = repl(build(**), **).run
@@ -44,7 +43,6 @@ module Elelem
   def self.repl(session, provider: "default", provider_options: {}, **)
     Repl.new(session, provider:, model: provider_options[:model])
   end
-  private_class_method :repl
 
   def self.state_dir
     File.join(ENV.fetch("XDG_STATE_HOME", File.expand_path("~/.local/state")), "elelem")
@@ -63,5 +61,4 @@ module Elelem
   rescue SystemCallError
     $stderr
   end
-  private_class_method :log_device, :log_file
 end

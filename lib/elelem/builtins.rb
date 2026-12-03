@@ -26,6 +26,5 @@ module Elelem
     def self.finder=(shell)
       @finder = shell
     end
-    private_class_method :finder
   end
 end

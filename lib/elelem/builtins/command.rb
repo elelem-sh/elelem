@@ -76,6 +76,5 @@ module Elelem
         @timed_out ? "\n[command timed out after #{@timeout}s]" : ""
       end
     end
-    private_constant :Command
   end
 end

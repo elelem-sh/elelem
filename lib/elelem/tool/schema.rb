@@ -66,6 +66,5 @@ module Elelem
         "missing required: #{keys.join(", ")}" if keys.any?
       end
     end
-    private_constant :Schema
   end
 end

@@ -26,5 +26,4 @@ module Elelem
       end
     end
   end
-  private_constant :PrivateFile
 end

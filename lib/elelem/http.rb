@@ -18,7 +18,6 @@ module Elelem
         super(message)
       end
     end
-    private_constant :Busy
 
     def self.lines(response, &)
       unfinished = ""
@@ -38,7 +37,6 @@ module Elelem
       finished.split("\n").map(&:strip).each { |line| yield line unless line.empty? }
       unfinished
     end
-    private_class_method :finished_lines
 
     def initialize(read_timeout: 3600, open_timeout: 10, retries: 2)
       @options = { read_timeout:, open_timeout:, keep_alive_timeout: KEEP_ALIVE }

@@ -6,7 +6,6 @@ require "optparse"
 module Elelem
   class CLI
     USAGE = "Usage: #{File.basename($PROGRAM_NAME)} [options] [prompt]\n\nOptions:".freeze
-    private_constant :USAGE
 
     def initialize(args, provider: "default", registry: Config.default)
       @provider = provider
