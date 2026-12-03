@@ -12,7 +12,7 @@ module Elelem
       @registry = registry
       @provider_options = {}
       @parser = OptionParser.new(USAGE) { |o| describe_options(o) }
-      @args = @parser.parse!(args)
+      @args = parse(args)
     end
 
     def run
@@ -30,11 +30,22 @@ module Elelem
       abort "elelem: #{error.message}"
     end
 
+    def parse(args)
+      @parser.parse!(args)
+    rescue OptionParser::ParseError => e
+      abort "elelem: #{e.message} (see --help)"
+    end
+
     def describe_options(parser)
       parser.on("-p", "--provider NAME", "Provider to use (default: #{@provider})") { |p| @provider = p }
       parser.on("--model NAME", "Model to use, passed to the provider") { |m| @provider_options[:model] = m }
       parser.on("--system-prompt TEXT", "Role text prepended to the system prompt") { |s| @system_prompt = s }
+      describe_switches(parser)
+    end
+
+    def describe_switches(parser)
       @registry.switches.each { |switch, action| parser.on(*switch) { |value| @action = [action, value] } }
+      parser.on("-v", "--version", "Show the version") { puts("elelem #{VERSION}") || exit }
       parser.on("-h", "--help", "Show this help") { puts(parser) || exit }
     end
 

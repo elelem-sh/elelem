@@ -51,6 +51,25 @@ RSpec.describe Elelem::CLI do
     end
   end
 
+  describe "parsing the options" do
+    let(:registry) { Elelem::Registry.new(plugins: Elelem::Plugins.new(load_paths: [])) }
+
+    it "names a bad option and points to help, without a backtrace" do
+      expect { expect { described_class.new(%w[--bogus], registry:) }.to raise_error(SystemExit) }
+        .to output("elelem: invalid option: --bogus (see --help)\n").to_stderr
+    end
+
+    it "names a missing option value the same way" do
+      expect { expect { described_class.new(%w[-p], registry:) }.to raise_error(SystemExit) }
+        .to output("elelem: missing argument: -p (see --help)\n").to_stderr
+    end
+
+    it "prints the version" do
+      expect { expect { described_class.new(%w[--version], registry:) }.to raise_error(SystemExit) }
+        .to output("elelem #{Elelem::VERSION}\n").to_stdout
+    end
+  end
+
   it "uses the default provider unless told otherwise" do
     expect do
       described_class.new(%w[--help])
