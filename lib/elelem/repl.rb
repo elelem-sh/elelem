@@ -10,12 +10,18 @@ module Elelem
 
     def run
       @session.output.say banner
-      while (line = @session.input.ask("> "))
+      while (line = read)
         dispatch_line(line) unless line.empty?
       end
     end
 
     private
+
+    def read
+      @session.input.ask("> ")
+    rescue Interrupt
+      ""
+    end
 
     def banner
       model = @session.provider.respond_to?(:model) ? @session.provider.model : @model
@@ -25,10 +31,20 @@ module Elelem
 
     def dispatch_line(line)
       @session.input.remember(line) if @session.input.respond_to?(:remember)
-      command(line) || @session.turn(line)
+      safely { command(line) || @session.turn(line) }
+    end
+
+    def safely
+      yield
+    rescue Interrupt
+      @session.output.say("cancelled")
     rescue StandardError, ScriptError => e
-      Elelem.logger.warn("repl: #{e.message}\n#{e.backtrace.join("\n")}")
-      @session.output.say(e.message, as: :error)
+      report(e)
+    end
+
+    def report(error)
+      Elelem.logger.warn("repl: #{error.message}\n#{error.backtrace.join("\n")}")
+      @session.output.say(error.message, as: :error)
     end
 
     def command(line)

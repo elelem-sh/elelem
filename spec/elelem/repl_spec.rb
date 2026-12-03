@@ -4,7 +4,7 @@ RSpec.describe Elelem::Repl do
   def input_returning(*lines)
     queue = lines.dup
     Class.new do
-      define_method(:ask) { |_prompt| queue.shift }
+      define_method(:ask) { |_prompt| queue.shift.tap { |line| raise line if line == Interrupt } }
     end.new
   end
 
@@ -123,5 +123,25 @@ RSpec.describe Elelem::Repl do
     described_class.new(session).run
 
     expect(said.last).to eq("kaboom")
+  end
+
+  it "clears the prompt on Ctrl-C and keeps reading" do
+    session = session_with(input: input_returning(Interrupt, "hello", nil))
+    turned = nil
+    session.define_singleton_method(:turn) { |prompt| turned = prompt }
+
+    described_class.new(session).run
+
+    expect(turned).to eq("hello")
+  end
+
+  it "cancels a turn on Ctrl-C and keeps reading" do
+    session = session_with(input: input_returning("first", "second", nil))
+    turned = []
+    session.define_singleton_method(:turn) { |prompt| turned << prompt and raise Interrupt }
+
+    described_class.new(session).run
+
+    expect(turned).to eq(%w[first second])
   end
 end

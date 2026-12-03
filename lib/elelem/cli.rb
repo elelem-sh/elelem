@@ -16,14 +16,19 @@ module Elelem
     end
 
     def run
-      Signal.trap("INT") { exit 1 }
       @action ? perform : infer
+    rescue Interrupt
+      exit 1
     rescue StandardError, ScriptError => e
-      Elelem.logger.warn("cli: #{e.message}\n#{e.backtrace.join("\n")}")
-      abort "elelem: #{e.message}"
+      fail_with(e)
     end
 
     private
+
+    def fail_with(error)
+      Elelem.logger.warn("cli: #{error.message}\n#{error.backtrace.join("\n")}")
+      abort "elelem: #{error.message}"
+    end
 
     def describe_options(parser)
       parser.on("-p", "--provider NAME", "Provider to use (default: #{@provider})") { |p| @provider = p }
