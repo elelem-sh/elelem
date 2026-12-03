@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.20.1](https://github.com/elelem-sh/elelem/compare/v0.20.0...v0.20.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* cancel the turn on Ctrl-C instead of ending the session ([8340439](https://github.com/elelem-sh/elelem/commit/8340439646ca47715d5e39a85e70e3150db24e83))
+* name a bad option instead of printing a backtrace ([a5e1d9e](https://github.com/elelem-sh/elelem/commit/a5e1d9ec9f86b6913768de621f929c5360a758b0))
+* print a piped reply once, on stdout ([f2a12fc](https://github.com/elelem-sh/elelem/commit/f2a12fc43d084ac9ece0d1b69ccdee5f08b7abcc))
+
 ## [0.20.0](https://github.com/elelem-sh/elelem/compare/v0.19.0...v0.20.0) (2026-12-03)
 
 
