@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.20.0](https://github.com/elelem-sh/elelem/compare/v0.19.0...v0.20.0) (2026-12-03)
+
+
+### ⚠ BREAKING CHANGES
+
+* move the socket session server out of core
+
+### Features
+
+* let a plugin add a command-line switch ([7ab9150](https://github.com/elelem-sh/elelem/commit/7ab91508459618283b4c20d6bd5bd13a72657a23))
+* let a plugin wrap the output stream ([92c980a](https://github.com/elelem-sh/elelem/commit/92c980aa27554a854d6ecb03f8fcfce12072e732))
+* reattach a socket session after its client hangs up ([7fa12c5](https://github.com/elelem-sh/elelem/commit/7fa12c56499ea2f90bf6a0afa4a141a118c7c989))
+
+
+### Code Refactoring
+
+* move the socket session server out of core ([5f48fc5](https://github.com/elelem-sh/elelem/commit/5f48fc57bebe09d90d7f7c15941802137aacb3f4))
+
 ## [0.19.0](https://github.com/elelem-sh/elelem/compare/v0.18.0...v0.19.0) (2026-11-25)
 
 
