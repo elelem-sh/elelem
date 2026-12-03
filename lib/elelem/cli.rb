@@ -56,7 +56,7 @@ module Elelem
     end
 
     def progress_output(piped)
-      Output.new(stream: $stderr) if piped
+      Progress.new if piped
     end
 
     def prompt_for_ask

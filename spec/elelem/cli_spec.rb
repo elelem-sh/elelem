@@ -152,7 +152,7 @@ RSpec.describe Elelem::CLI do
     expect(seen).to include(output: nil)
   end
 
-  it "shows progress as plain text on stderr when stdout is piped" do
+  it "shows progress, not the reply, on stderr when stdout is piped" do
     seen = nil
     allow(Elelem).to receive(:ask) do |*, **options|
       seen = options
@@ -161,7 +161,16 @@ RSpec.describe Elelem::CLI do
     allow($stdout).to receive(:tty?).and_return(false)
 
     expect { described_class.new(%w[hello]).run }.to output("hi\n").to_stdout
-    expect(seen[:output].instance_variable_get(:@stream)).to be($stderr)
+    expect(seen[:output]).to be_a(Elelem::Progress)
+  end
+
+  it "prints a piped reply once, on stdout" do
+    Elelem.configure do |config|
+      config.provider(:saying) { Class.new { def fetch(*) = yield(type: "saying", text: "hi") }.new }
+    end
+    allow($stdout).to receive(:tty?).and_return(false)
+
+    expect { described_class.new(%w[-p saying hello]).run }.to output("hi\n").to_stdout.and output("").to_stderr
   end
 
   it "prints a piped reply as plain text, not a code fence" do
