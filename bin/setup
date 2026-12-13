@@ -3,5 +3,8 @@
 set -e
 [ -n "$DEBUG" ] && set -x
 
+if command -v mise >/dev/null 2>&1; then
+  mise install
+fi
+
 bundle install
-mise install
