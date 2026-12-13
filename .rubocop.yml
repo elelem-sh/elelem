@@ -13,6 +13,9 @@ Layout/LineLength:
 Layout/FirstHashElementIndentation:
   EnforcedStyle: consistent
 
+Layout/MultilineOperationIndentation:
+  EnforcedStyle: indented
+
 Lint/EmptyBlock:
   Exclude:
     - "spec/**/*"

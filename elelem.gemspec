@@ -9,8 +9,7 @@ Gem::Specification.new do |spec|
   spec.email = ["mo@mokhan.ca"]
 
   spec.summary = "A coding agent you can read."
-  spec.description = "A small agent loop in Ruby, with read, write and execute tools. " \
-                     "Plugins add more tools, commands and models."
+  spec.description = "A coding agent you can read."
   spec.homepage = "https://elelem.sh"
   spec.license = "MIT"
   spec.required_ruby_version = ">= 4.0.0"
@@ -24,7 +23,9 @@ Gem::Specification.new do |spec|
     "LICENSE.txt",
     "exe/elelem",
     "lib/elelem.rb"
-  ] + Dir["lib/elelem/*.rb"] + Dir["lib/elelem/{builtins,plugins,tool}/*.rb"] + Dir["lib/elelem/prompts/**/*.erb"]
+  ] + Dir["lib/elelem/*.rb"] +
+    Dir["lib/elelem/{builtins,plugins,tool}/*.rb"] +
+    Dir["lib/elelem/prompts/**/*.erb"]
   spec.bindir = "exe"
   spec.executables = ["elelem"]
   spec.require_paths = ["lib"]
